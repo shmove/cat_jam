@@ -1,15 +1,15 @@
 package com.shmove.cat_jam.mixin;
 
 import com.shmove.cat_jam.access.JammingEntityModel;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.render.entity.model.FelineEntityModel;
-import net.minecraft.client.render.entity.state.FelineEntityRenderState;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.animal.feline.AbstractFelineModel;
+import net.minecraft.client.renderer.entity.state.FelineRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-@Mixin(FelineEntityModel.class)
-public abstract class FelineEntityModelMixin<T extends FelineEntityRenderState> extends EntityModel<T> implements JammingEntityModel {
+@Mixin(AbstractFelineModel.class)
+public abstract class FelineEntityModelMixin<T extends FelineRenderState> extends EntityModel<T> implements JammingEntityModel {
 
     @Shadow
     protected ModelPart head;
@@ -25,7 +25,7 @@ public abstract class FelineEntityModelMixin<T extends FelineEntityRenderState> 
 
     @Override
     public float cat_jam$getInitialHeadPivotY() {
-        return head.pivotY; // Cat head pivots are reset every frame
+        return head.y; // Cat head pivots are reset every frame
     }
 
 }

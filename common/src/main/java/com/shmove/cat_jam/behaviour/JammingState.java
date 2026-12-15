@@ -3,10 +3,10 @@ package com.shmove.cat_jam.behaviour;
 import com.shmove.cat_jam.access.JammingEntity;
 import com.shmove.cat_jam.cat_jam;
 import com.shmove.cat_jam.discs.DiscPlayback;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 public class JammingState {
 
@@ -25,18 +25,18 @@ public class JammingState {
     public void tick() {
 
         // Ensure clientside
-        if (!jammingEntity.getWorld().isClient) return;
+        if (!jammingEntity.level().isClientSide()) return;
 
         if (this.musicSourceBlock != null) {
             // Lose interest if out of range / playback no longer being ticked
-            if (!this.musicSourceBlock.isWithinDistance(jammingEntity.getPos(), cat_jam.JAM_RADIUS) || !cat_jam.isSourcePlayingAtPos(this.musicSourceBlock))
+            if (!this.musicSourceBlock.closerToCenterThan(jammingEntity.position(), cat_jam.JAM_RADIUS) || !cat_jam.isSourcePlayingAtPos(this.musicSourceBlock))
                 resetJammingInfo();
         }
 
         if (this.musicSourceEntityID != null) {
             // Lose interest if out of range / entity is dead / playback no longer being ticked
-            Entity musicSourceEntity = jammingEntity.getWorld().getEntityById(this.musicSourceEntityID);
-            if (musicSourceEntity == null || !musicSourceEntity.isInRange(jammingEntity, cat_jam.JAM_RADIUS) || !musicSourceEntity.isAlive() || !cat_jam.isSourcePlayingFromEntity(this.musicSourceEntityID))
+            Entity musicSourceEntity = jammingEntity.level().getEntity(this.musicSourceEntityID);
+            if (musicSourceEntity == null || !musicSourceEntity.closerThan(jammingEntity, cat_jam.JAM_RADIUS) || !musicSourceEntity.isAlive() || !cat_jam.isSourcePlayingFromEntity(this.musicSourceEntityID))
                 resetJammingInfo();
         }
 
@@ -76,7 +76,7 @@ public class JammingState {
         this.musicSourceBlock = sourcePos;
         this.discPlayback = cat_jam.getDiscPlaybackAtPos(sourcePos);
         this.catJamming = true;
-        jammingEntity.getWorld().addParticle(ParticleTypes.NOTE, jammingEntity.getX(), jammingEntity.getY() + 0.3, jammingEntity.getZ(), 0, 0, 0);
+        jammingEntity.level().addParticle(ParticleTypes.NOTE, jammingEntity.getX(), jammingEntity.getY() + 0.3, jammingEntity.getZ(), 0, 0, 0);
     }
 
     public void updateMusicSource(Integer sourceEntityID) {
@@ -86,13 +86,13 @@ public class JammingState {
         this.musicSourceEntityID = sourceEntityID;
         this.discPlayback = cat_jam.getDiscPlaybackFromEntity(sourceEntityID);
         this.catJamming = true;
-        jammingEntity.getWorld().addParticle(ParticleTypes.NOTE, jammingEntity.getX(), jammingEntity.getY() + 0.3, jammingEntity.getZ(), 0, 0, 0);
+        jammingEntity.level().addParticle(ParticleTypes.NOTE, jammingEntity.getX(), jammingEntity.getY() + 0.3, jammingEntity.getZ(), 0, 0, 0);
     }
 
     private void findNewMusicSource() {
 
-        BlockPos nearbyBlockSource = cat_jam.getClosestListenableSourcePos(jammingEntity.getPos());
-        Entity nearbyEntitySource = cat_jam.getClosestListenableSourceEntity(jammingEntity.getPos());
+        BlockPos nearbyBlockSource = cat_jam.getClosestListenableSourcePos(jammingEntity.position());
+        Entity nearbyEntitySource = cat_jam.getClosestListenableSourceEntity(jammingEntity.position());
 
         final boolean FOUND_BLOCK_SOURCE = nearbyBlockSource != null;
         final boolean FOUND_ENTITY_SOURCE = nearbyEntitySource != null;
@@ -101,8 +101,8 @@ public class JammingState {
 
         if (FOUND_BLOCK_SOURCE && FOUND_ENTITY_SOURCE) {
             // Set to closer source
-            double blockDist = nearbyBlockSource.getSquaredDistance(jammingEntity.getPos());
-            double entityDist = nearbyEntitySource.squaredDistanceTo(jammingEntity);
+            double blockDist = nearbyBlockSource.distToCenterSqr(jammingEntity.position());
+            double entityDist = nearbyEntitySource.distanceToSqr(jammingEntity);
             if (blockDist < entityDist) {
                 updateMusicSource(nearbyBlockSource);
             }

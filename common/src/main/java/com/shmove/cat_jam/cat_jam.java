@@ -1,12 +1,6 @@
 package com.shmove.cat_jam;
 
 import com.shmove.cat_jam.discs.*;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +8,12 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class cat_jam {
 
@@ -30,7 +30,7 @@ public class cat_jam {
         initialiseDiscs();
     }
 
-    public static void tickPlayingDiscs(World world) {
+    public static void tickPlayingDiscs(Level world) {
 
         // Iterate over a copy of the keys to avoid ConcurrentModificationException
         final List<BlockPos> musicSourceBlockKeys = new ArrayList<>(musicSourceBlocks.keySet());
@@ -46,7 +46,7 @@ public class cat_jam {
         }
 
         for (Integer musicSourceEntityID : musicSourceEntityKeys) {
-            if (world.getEntityById(musicSourceEntityID) != null) {
+            if (world.getEntity(musicSourceEntityID) != null) {
                 DiscPlayback playback = musicSourceEntities.get(musicSourceEntityID);
                 if (playback != null) playback.tick();
             } else {
@@ -84,13 +84,13 @@ public class cat_jam {
     }
 
     @Nullable
-    public static BlockPos getClosestListenableSourcePos(Vec3d catPos) {
+    public static BlockPos getClosestListenableSourcePos(Vec3 catPos) {
         BlockPos closestPos = null;
         double closestDistance = Double.MAX_VALUE;
         final List<BlockPos> musicSourceBlockPositions = new ArrayList<>(musicSourceBlocks.keySet()); // copy to avoid ConcurrentModificationException
         for (BlockPos sourcePos : musicSourceBlockPositions) {
-            double distance = sourcePos.getSquaredDistance(catPos);
-            if (distance < closestDistance && distance < MathHelper.square(JAM_RADIUS)) {
+            double distance = sourcePos.distToCenterSqr(catPos);
+            if (distance < closestDistance && distance < Mth.square(JAM_RADIUS)) {
                 closestPos = sourcePos;
                 closestDistance = distance;
             }
@@ -99,8 +99,8 @@ public class cat_jam {
     }
 
     @Nullable
-    public static Entity getClosestListenableSourceEntity(Vec3d catPos) {
-        World world = MinecraftClient.getInstance().world;
+    public static Entity getClosestListenableSourceEntity(Vec3 catPos) {
+        Level world = Minecraft.getInstance().level;
         if (world == null) return null;
 
         Entity closestEntity = null;
@@ -108,11 +108,11 @@ public class cat_jam {
         final List<Integer> musicSourceEntityIDs = new ArrayList<>(musicSourceEntities.keySet()); // copy to avoid ConcurrentModificationException
         for (Integer sourceEntityID : musicSourceEntityIDs) {
 
-            Entity sourceEntity = world.getEntityById(sourceEntityID);
+            Entity sourceEntity = world.getEntity(sourceEntityID);
             if (sourceEntity == null) continue;
 
-            double distance = sourceEntity.getPos().squaredDistanceTo(catPos);
-            if (distance < closestDistance && distance < MathHelper.square(JAM_RADIUS)) {
+            double distance = sourceEntity.position().distanceToSqr(catPos);
+            if (distance < closestDistance && distance < Mth.square(JAM_RADIUS)) {
                 closestEntity = sourceEntity;
                 closestDistance = distance;
             }
@@ -122,7 +122,7 @@ public class cat_jam {
         return closestEntity;
     }
 
-    private static boolean isBlockEntityLoadedAtPos(World world, BlockPos pos) {
+    private static boolean isBlockEntityLoadedAtPos(Level world, BlockPos pos) {
         if (world == null) return false;
         return world.getBlockEntity(pos) != null; // not sure if this is the best way to do this, but World.isPosLoaded() works unexpectedly
     }

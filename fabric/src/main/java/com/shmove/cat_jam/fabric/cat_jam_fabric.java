@@ -16,7 +16,7 @@ public class cat_jam_fabric implements ClientModInitializer {
 
         for (FabricMods mod : FabricMods.values()) mod.runIfInstalled(mod::initialiseCompatibility); // Initialise mod compatibility
 
-        ClientTickEvents.END_WORLD_TICK.register(cat_jam::tickPlayingDiscs);
+        ClientTickEvents.END_LEVEL_TICK.register(cat_jam::tickPlayingDiscs);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> cat_jam.clearPlayingDiscs());
 
         for (FabricMods mod : FabricMods.values()) mod.runIfInstalled(mod::initialiseDiscs); // Initialise modded discs
