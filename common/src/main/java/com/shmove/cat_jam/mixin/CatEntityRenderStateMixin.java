@@ -1,11 +1,11 @@
 package com.shmove.cat_jam.mixin;
 
 import com.shmove.cat_jam.access.JammingEntityRenderState;
-import net.minecraft.client.render.entity.state.CatEntityRenderState;
+import net.minecraft.client.renderer.entity.state.CatRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-@Mixin(CatEntityRenderState.class)
+@Mixin(CatRenderState.class)
 public abstract class CatEntityRenderStateMixin implements JammingEntityRenderState {
 
     @Unique protected boolean cat_jam$isInValidStateToJam;

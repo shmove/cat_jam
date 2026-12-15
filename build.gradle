@@ -1,11 +1,5 @@
 plugins {
-    id 'dev.architectury.loom' version '1.7.414' apply false
-    id 'architectury-plugin' version '3.4.159'
-    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
-}
-
-architectury {
-    minecraft = project.minecraft_version
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 }
 
 allprojects {
@@ -14,17 +8,12 @@ allprojects {
 }
 
 subprojects {
-    apply plugin: 'dev.architectury.loom'
-    apply plugin: 'architectury-plugin'
+    apply plugin: 'net.fabricmc.fabric-loom'
     apply plugin: 'maven-publish'
 
     base {
         // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
         archivesName = "$rootProject.archives_name-$project.name-mc$rootProject.minecraft_version"
-    }
-
-    loom {
-        silentMojangMappingsLicense()
     }
 
     repositories {
@@ -43,11 +32,7 @@ subprojects {
     }
 
     dependencies {
-        minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
-        mappings loom.layered {
-            it.mappings("net.fabricmc:yarn:$rootProject.yarn_mappings:v2")
-            it.mappings("dev.architectury:yarn-mappings-patch-neoforge:$rootProject.yarn_mappings_patch_neoforge_version")
-        }
+        minecraft "com.mojang:minecraft:$rootProject.minecraft_version"
     }
 
     java {
@@ -56,12 +41,12 @@ subprojects {
         // If you remove this line, sources will not be generated.
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+        it.options.release = 25
     }
 
     // Configure Maven publishing.

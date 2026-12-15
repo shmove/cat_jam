@@ -12,7 +12,7 @@ public class AudioPlayer {
 
 
     public static void initialiseCompatibility() {
-        ClientTickEvents.END_WORLD_TICK.register(world -> AudioPlayerPlugin.tick());
+        ClientTickEvents.END_LEVEL_TICK.register(world -> AudioPlayerPlugin.tick());
     }
 
     public static void initialiseDiscs() {

@@ -2,8 +2,8 @@ package com.shmove.cat_jam.animation;
 
 import com.shmove.cat_jam.access.JammingEntityModel;
 import com.shmove.cat_jam.access.JammingEntityRenderState;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Unique;
 
 public final class Animator {
@@ -26,22 +26,22 @@ public final class Animator {
             final float tickDelta = meowrender.cat_jam$getNodAnimationProgress() - nodTick;
 
             float pivotTarget = meowdel.cat_jam$getInitialHeadPivotY() + JAM_PIVOTS[nodTick];
-            float pitchTarget = head.pitch + JAM_ANGLES[nodTick];
+            float pitchTarget = head.xRot + JAM_ANGLES[nodTick];
             if (nodTick > 0) {
-                head.pivotY = meowdel.cat_jam$getInitialHeadPivotY() + JAM_PIVOTS[nodTick - 1]; // recentres pivot to last anim position
-                head.pitch += JAM_ANGLES[nodTick - 1];
+                head.y = meowdel.cat_jam$getInitialHeadPivotY() + JAM_PIVOTS[nodTick - 1]; // recentres pivot to last anim position
+                head.xRot += JAM_ANGLES[nodTick - 1];
             }
-            head.pivotY = MathHelper.lerp(tickDelta, head.pivotY, pivotTarget);
-            head.pitch = MathHelper.lerpAngleRadians(tickDelta, head.pitch, pitchTarget);
+            head.y = Mth.lerp(tickDelta, head.y, pivotTarget);
+            head.xRot = Mth.rotLerpRad(tickDelta, head.xRot, pitchTarget);
         }
 
         else if (meowrender.cat_jam$getSlightNodAnimationProgress() >= 0) {
             final int slightNodTick = (int) Math.floor(meowrender.cat_jam$getSlightNodAnimationProgress());
             final float tickDelta = meowrender.cat_jam$getSlightNodAnimationProgress() - slightNodTick;
 
-            float target = head.pitch + SLIGHT_NOD_ANGLES[slightNodTick];
-            if (slightNodTick > 0) head.pitch += SLIGHT_NOD_ANGLES[slightNodTick - 1];
-            head.pitch = MathHelper.lerpAngleRadians(tickDelta, head.pitch, target);
+            float target = head.xRot + SLIGHT_NOD_ANGLES[slightNodTick];
+            if (slightNodTick > 0) head.xRot += SLIGHT_NOD_ANGLES[slightNodTick - 1];
+            head.xRot = Mth.rotLerpRad(tickDelta, head.xRot, target);
         }
 
     }

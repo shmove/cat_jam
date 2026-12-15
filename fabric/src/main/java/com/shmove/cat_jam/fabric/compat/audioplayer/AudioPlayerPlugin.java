@@ -4,10 +4,9 @@ import com.shmove.cat_jam.cat_jam;
 import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.OpenALSoundEvent;
-import net.minecraft.util.math.BlockPos;
-
 import java.util.ArrayList;
 import java.util.HashMap;
+import net.minecraft.core.BlockPos;
 
 public class AudioPlayerPlugin implements VoicechatPlugin {
 
